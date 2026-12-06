@@ -51,8 +51,42 @@ func ExternalTrack(input string) (Track, error) {
 // ValidMedia reports whether a video ID matches its optional external source.
 func ValidMedia(video, source string) bool {
 	if source == "" {
-		return videoID.MatchString(video)
+		return ValidVideoID(video)
 	}
 	track, err := ExternalTrack(source)
 	return err == nil && video == track.Video
+}
+
+// ValidVideoID reports whether id is a well-formed YouTube video ID.
+func ValidVideoID(id string) bool { return videoID.MatchString(id) }
+
+// VideoID extracts an ID from a YouTube video link or a bare ID.
+func VideoID(input string) (string, error) {
+	if ValidVideoID(input) {
+		return input, nil
+	}
+	u, err := url.Parse(input)
+	if err == nil && (u.Scheme == "https" || u.Scheme == "http") {
+		var id string
+		switch u.Hostname() {
+		case "youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com":
+			if u.Path == "/watch" {
+				id = u.Query().Get("v")
+			}
+		case "youtu.be":
+			id = strings.TrimPrefix(u.Path, "/")
+		}
+		if ValidVideoID(id) {
+			return id, nil
+		}
+	}
+	return "", fmt.Errorf("geçerli bir YouTube video bağlantısı veya kimliği belirtin")
+}
+
+// ThumbnailURL returns the canonical thumbnail address for a valid video ID.
+func ThumbnailURL(id string) string {
+	if !ValidVideoID(id) {
+		return ""
+	}
+	return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"
 }
