@@ -1,0 +1,107 @@
+// Package protocol defines the HTTP and JSON contract for Kaset rooms.
+package protocol
+
+import "time"
+
+const (
+	// Endpoint is the versioned room HTTP path.
+	Endpoint = "/room/v1"
+	// LobbyEndpoint is the public room directory path.
+	LobbyEndpoint = "/rooms/v1"
+	// ExternalMediaHeader advertises support for external queue entries.
+	ExternalMediaHeader = "X-Kaset-External-Media"
+	// ChatVersion identifies the supported room chat protocol.
+	ChatVersion = 2
+	// QueueLimit is the maximum number of tracks in a room queue or batch.
+	QueueLimit = 200
+)
+
+// Track describes one playable queue entry.
+type Track struct {
+	EntryID   string  `json:"entry_id,omitempty"`
+	Video     string  `json:"video"`
+	Source    string  `json:"source,omitempty"`
+	Artist    string  `json:"artist,omitempty"`
+	Album     string  `json:"album,omitempty"`
+	Title     string  `json:"title,omitempty"`
+	Duration  float64 `json:"duration,omitempty"`
+	Thumbnail string  `json:"thumbnail_url,omitempty"`
+}
+
+// State is a snapshot of the server's playback timeline.
+type State struct {
+	ChatVersion     int           `json:"chat_version,omitempty"`
+	Chat            []ChatMessage `json:"chat,omitempty"`
+	PreviousVideo   string        `json:"previous_video,omitempty"`
+	TrackSequence   uint64        `json:"track_sequence,omitempty"`
+	StartsIn        float64       `json:"starts_in,omitempty"`
+	InsertSupported bool          `json:"insert_supported,omitempty"`
+	Members         []Member      `json:"members,omitempty"`
+	Video           string        `json:"video"`
+	Source          string        `json:"source,omitempty"`
+	ExternalMedia   bool          `json:"external_media,omitempty"`
+	Position        float64       `json:"position"`
+	Paused          bool          `json:"paused"`
+	Title           string        `json:"title,omitempty"`
+	Duration        float64       `json:"duration,omitempty"`
+	Queue           []Track       `json:"queue,omitempty"`
+	Owner           bool          `json:"owner,omitempty"`
+	CanControl      bool          `json:"can_control,omitempty"`
+	CanAppend       bool          `json:"can_append,omitempty"`
+	Stopped         bool          `json:"stopped,omitempty"`
+	HasPrevious     bool          `json:"has_previous,omitempty"`
+	Artist          string        `json:"artist,omitempty"`
+	Album           string        `json:"album,omitempty"`
+	QueueSupported  bool          `json:"queue_supported,omitempty"`
+	Revision        uint64        `json:"revision"`
+}
+
+// SupportsChat reports whether the server speaks the supported chat protocol.
+func (s State) SupportsChat() bool { return s.ChatVersion == ChatVersion }
+
+// Command changes the timeline. Seek positions are absolute seconds.
+type Command struct {
+	Text     string   `json:"text,omitempty"`
+	EntryID  string   `json:"entry_id,omitempty"`
+	MemberID string   `json:"member_id,omitempty"`
+	Action   string   `json:"action"`
+	Video    string   `json:"video,omitempty"`
+	Tracks   []Track  `json:"tracks,omitempty"`
+	Position *float64 `json:"position,omitempty"`
+}
+
+// Listing describes an available room without exposing credentials.
+type Listing struct {
+	ID               string `json:"id"`
+	Name             string `json:"name"`
+	Locked           bool   `json:"locked"`
+	Everyone         bool   `json:"everyone"`
+	EveryoneControls bool   `json:"everyone_controls"`
+	Members          int    `json:"members"`
+}
+
+// CreateRoom describes a new room and its queue permissions.
+type CreateRoom struct {
+	ClientID         string `json:"client_id"`
+	Username         string `json:"username"`
+	Name             string `json:"name"`
+	Password         string `json:"password,omitempty"`
+	CreationKey      string `json:"creation_key,omitempty"`
+	Everyone         bool   `json:"everyone"`
+	EveryoneControls bool   `json:"everyone_controls"`
+}
+
+// Member is a display identity without its authentication credential.
+type Member struct {
+	ID       string `json:"id"`
+	Username string `json:"username"`
+	Owner    bool   `json:"owner,omitempty"`
+}
+
+// ChatMessage is an authenticated message in room order.
+type ChatMessage struct {
+	ID       uint64    `json:"id"`
+	Username string    `json:"username"`
+	SentAt   time.Time `json:"sent_at"`
+	Text     string    `json:"text"`
+}
