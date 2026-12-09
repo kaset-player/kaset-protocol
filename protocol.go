@@ -10,6 +10,8 @@ const (
 	LobbyEndpoint = "/rooms/v1"
 	// ExternalMediaHeader advertises support for external queue entries.
 	ExternalMediaHeader = "X-Kaset-External-Media"
+	// ReadyGateHeader advertises support for ready-gate synchronized starts.
+	ReadyGateHeader = "X-Kaset-Ready-Gate"
 	// ChatVersion identifies the supported room chat protocol.
 	ChatVersion = 2
 	// QueueLimit is the maximum number of tracks in a room queue or batch.
@@ -28,6 +30,13 @@ type Track struct {
 	Thumbnail string  `json:"thumbnail_url,omitempty"`
 }
 
+// Gate reports how many capable members are ready before playback starts.
+type Gate struct {
+	Ready     int     `json:"ready"`
+	Total     int     `json:"total"`
+	ExpiresIn float64 `json:"expires_in"`
+}
+
 // State is a snapshot of the server's playback timeline.
 type State struct {
 	ChatVersion     int           `json:"chat_version,omitempty"`
@@ -35,6 +44,8 @@ type State struct {
 	PreviousVideo   string        `json:"previous_video,omitempty"`
 	TrackSequence   uint64        `json:"track_sequence,omitempty"`
 	StartsIn        float64       `json:"starts_in,omitempty"`
+	ReadyGate       bool          `json:"ready_gate,omitempty"`
+	Gate            *Gate         `json:"gate,omitempty"`
 	InsertSupported bool          `json:"insert_supported,omitempty"`
 	Members         []Member      `json:"members,omitempty"`
 	Video           string        `json:"video"`
@@ -66,6 +77,7 @@ type Command struct {
 	MemberID string   `json:"member_id,omitempty"`
 	Action   string   `json:"action"`
 	Video    string   `json:"video,omitempty"`
+	Sequence uint64   `json:"sequence,omitempty"`
 	Tracks   []Track  `json:"tracks,omitempty"`
 	Position *float64 `json:"position,omitempty"`
 }
