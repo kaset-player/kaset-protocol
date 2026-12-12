@@ -12,6 +12,10 @@ const (
 	ExternalMediaHeader = "X-Kaset-External-Media"
 	// ReadyGateHeader advertises support for ready-gate synchronized starts.
 	ReadyGateHeader = "X-Kaset-Ready-Gate"
+	// ClientVersionHeader carries the client's embedded SemVer version.
+	ClientVersionHeader = "X-Kaset-Client"
+	// ReservedSystemUsername is reserved for server-originated room notices.
+	ReservedSystemUsername = "Sunucu"
 	// ChatVersion identifies the supported room chat protocol.
 	ChatVersion = 2
 	// QueueLimit is the maximum number of tracks in a room queue or batch.
@@ -64,6 +68,7 @@ type State struct {
 	Artist          string        `json:"artist,omitempty"`
 	Album           string        `json:"album,omitempty"`
 	QueueSupported  bool          `json:"queue_supported,omitempty"`
+	ServerVersion   string        `json:"server_version,omitempty"`
 	Revision        uint64        `json:"revision"`
 }
 
@@ -116,4 +121,5 @@ type ChatMessage struct {
 	Username string    `json:"username"`
 	SentAt   time.Time `json:"sent_at"`
 	Text     string    `json:"text"`
+	System   bool      `json:"system,omitempty"`
 }
