@@ -10,6 +10,8 @@ const (
 	LobbyEndpoint = "/rooms/v1"
 	// ExternalMediaHeader advertises support for external queue entries.
 	ExternalMediaHeader = "X-Kaset-External-Media"
+	// LocalMediaHeader advertises support for Syncplay-style local media descriptors.
+	LocalMediaHeader = "X-Kaset-Local-Media"
 	// ReadyGateHeader advertises support for ready-gate synchronized starts.
 	ReadyGateHeader = "X-Kaset-Ready-Gate"
 	// ClientVersionHeader carries the client's embedded SemVer version.
@@ -20,18 +22,32 @@ const (
 	ChatVersion = 2
 	// QueueLimit is the maximum number of tracks in a room queue or batch.
 	QueueLimit = 200
+	// MaxLocalDescriptorBytes caps the serialized JSON size of one local descriptor.
+	MaxLocalDescriptorBytes = 1024
 )
+
+// LocalDescriptor describes a path-free local audio track shared in a room.
+type LocalDescriptor struct {
+	Kind       string `json:"kind"`
+	Title      string `json:"title"`
+	Artist     string `json:"artist,omitempty"`
+	Album      string `json:"album,omitempty"`
+	DurationMS int64  `json:"duration_ms,omitempty"`
+	Size       int64  `json:"size,omitempty"`
+	SHA256     string `json:"sha256,omitempty"`
+}
 
 // Track describes one playable queue entry.
 type Track struct {
-	EntryID   string  `json:"entry_id,omitempty"`
-	Video     string  `json:"video"`
-	Source    string  `json:"source,omitempty"`
-	Artist    string  `json:"artist,omitempty"`
-	Album     string  `json:"album,omitempty"`
-	Title     string  `json:"title,omitempty"`
-	Duration  float64 `json:"duration,omitempty"`
-	Thumbnail string  `json:"thumbnail_url,omitempty"`
+	EntryID   string           `json:"entry_id,omitempty"`
+	Video     string           `json:"video"`
+	Source    string           `json:"source,omitempty"`
+	Local     *LocalDescriptor `json:"local,omitempty"`
+	Artist    string           `json:"artist,omitempty"`
+	Album     string           `json:"album,omitempty"`
+	Title     string           `json:"title,omitempty"`
+	Duration  float64          `json:"duration,omitempty"`
+	Thumbnail string           `json:"thumbnail_url,omitempty"`
 }
 
 // Gate reports how many capable members are ready before playback starts.
@@ -43,33 +59,35 @@ type Gate struct {
 
 // State is a snapshot of the server's playback timeline.
 type State struct {
-	ChatVersion     int           `json:"chat_version,omitempty"`
-	Chat            []ChatMessage `json:"chat,omitempty"`
-	PreviousVideo   string        `json:"previous_video,omitempty"`
-	TrackSequence   uint64        `json:"track_sequence,omitempty"`
-	StartsIn        float64       `json:"starts_in,omitempty"`
-	ReadyGate       bool          `json:"ready_gate,omitempty"`
-	Gate            *Gate         `json:"gate,omitempty"`
-	InsertSupported bool          `json:"insert_supported,omitempty"`
-	Members         []Member      `json:"members,omitempty"`
-	Video           string        `json:"video"`
-	Source          string        `json:"source,omitempty"`
-	ExternalMedia   bool          `json:"external_media,omitempty"`
-	Position        float64       `json:"position"`
-	Paused          bool          `json:"paused"`
-	Title           string        `json:"title,omitempty"`
-	Duration        float64       `json:"duration,omitempty"`
-	Queue           []Track       `json:"queue,omitempty"`
-	Owner           bool          `json:"owner,omitempty"`
-	CanControl      bool          `json:"can_control,omitempty"`
-	CanAppend       bool          `json:"can_append,omitempty"`
-	Stopped         bool          `json:"stopped,omitempty"`
-	HasPrevious     bool          `json:"has_previous,omitempty"`
-	Artist          string        `json:"artist,omitempty"`
-	Album           string        `json:"album,omitempty"`
-	QueueSupported  bool          `json:"queue_supported,omitempty"`
-	ServerVersion   string        `json:"server_version,omitempty"`
-	Revision        uint64        `json:"revision"`
+	ChatVersion     int              `json:"chat_version,omitempty"`
+	Chat            []ChatMessage    `json:"chat,omitempty"`
+	PreviousVideo   string           `json:"previous_video,omitempty"`
+	TrackSequence   uint64           `json:"track_sequence,omitempty"`
+	StartsIn        float64          `json:"starts_in,omitempty"`
+	ReadyGate       bool             `json:"ready_gate,omitempty"`
+	Gate            *Gate            `json:"gate,omitempty"`
+	InsertSupported bool             `json:"insert_supported,omitempty"`
+	Members         []Member         `json:"members,omitempty"`
+	Video           string           `json:"video"`
+	Source          string           `json:"source,omitempty"`
+	Local           *LocalDescriptor `json:"local,omitempty"`
+	ExternalMedia   bool             `json:"external_media,omitempty"`
+	LocalMedia      bool             `json:"local_media,omitempty"`
+	Position        float64          `json:"position"`
+	Paused          bool             `json:"paused"`
+	Title           string           `json:"title,omitempty"`
+	Duration        float64          `json:"duration,omitempty"`
+	Queue           []Track          `json:"queue,omitempty"`
+	Owner           bool             `json:"owner,omitempty"`
+	CanControl      bool             `json:"can_control,omitempty"`
+	CanAppend       bool             `json:"can_append,omitempty"`
+	Stopped         bool             `json:"stopped,omitempty"`
+	HasPrevious     bool             `json:"has_previous,omitempty"`
+	Artist          string           `json:"artist,omitempty"`
+	Album           string           `json:"album,omitempty"`
+	QueueSupported  bool             `json:"queue_supported,omitempty"`
+	ServerVersion   string           `json:"server_version,omitempty"`
+	Revision        uint64           `json:"revision"`
 }
 
 // SupportsChat reports whether the server speaks the supported chat protocol.
